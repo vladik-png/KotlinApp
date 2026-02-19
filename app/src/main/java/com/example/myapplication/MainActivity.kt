@@ -2,14 +2,19 @@ package com.example.myapplication
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlin.jvm.java
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -27,6 +32,7 @@ class MainActivity : AppCompatActivity() {
         val btnNextActivity = findViewById<Button>(R.id.btnNextActivity)
         val btnProfile = findViewById<Button>(R.id.btnProfile)
         val btnProducts = findViewById<Button>(R.id.btnProducts)
+        val btnLifecycle = findViewById<Button>(R.id.btnLifecycle)
 
         val getResult = registerForActivityResult(
             ActivityResultContracts.StartActivityForResult()
@@ -63,6 +69,45 @@ class MainActivity : AppCompatActivity() {
             val intent = Intent(this, ProductsActivity::class.java)
             getResult.launch(intent)
         }
+
+        btnLifecycle.setOnClickListener {
+            val intent = Intent(this, LifecycleActivity::class.java)
+            getResult.launch(intent)
+        }
+        onBackPressedDispatcher.addCallback(
+            owner = this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    ShowAlert(
+                        close = {
+                            finish()
+                        },
+                    )
+                }
+            }
+        )
+
     }
+    fun ShowAlert(close: () -> Unit, size: Int? = null)
+    {
+        val builder = MaterialAlertDialogBuilder(this)
+        builder.setTitle("CloseApp")
+        builder.setMessage("description")
+
+        size?.let { sizeIt->
+            Log.d("size",sizeIt.toString())
+        }
+
+        builder.setPositiveButton("discard"){
+            dialog, which ->
+            dialog.dismiss()
+        }
+
+        builder.setNegativeButton("close"){
+            dialog, which ->
+            close()
+        }
+        builder.show()
+    }
+
 }
-//
